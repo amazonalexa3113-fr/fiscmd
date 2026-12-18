@@ -6,7 +6,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Link OpenSSL / libzip / curl optionally or use native OS APIs + lightweight fallbacks
-find_package(OpenSSL QUIET)
+option(FIS_USE_OPENSSL "enable OpenSSL hashing support" OFF)
+
+if(FIS_USE_OPENSSL)
+    find_package(OpenSSL REQUIRED)
+endif()
 
 add_executable(fiscmd
     src/main.cpp
@@ -31,8 +35,10 @@ if(MINGW)
     )
 endif()
 
-target_include_directories(fiscmd PRIVATE include)
-
+target_include_directories(fiscmd PRIVATE
+    include
+    third_party
+)
 if(WIN32)
     target_link_libraries(fiscmd PRIVATE bcrypt ws2_32 iphlpapi winhttp advapi32 shell32)
 else()

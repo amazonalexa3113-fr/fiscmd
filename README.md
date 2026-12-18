@@ -44,3 +44,7 @@ it's open source yk what i mean
 # I KNOW WHAT I GOT
 
 (jst dont copy me)
+
+don't mind abt the third_party folder lmfao, that's for making the 'hash' command works properly without the need of the libcrypto.so.4 (OpenSSL dependency)
+
+creds to the owner of digestpp, i literally need you to make ts possible

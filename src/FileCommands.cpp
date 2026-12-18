@@ -16,6 +16,10 @@
 #include <iostream>
 #include <sstream>
 
+#if !defined(_WIN32) && !defined(FIS_HAS_OPENSSL)
+#include <digestpp/digestpp.hpp>
+#endif
+
 #ifdef _WIN32
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -300,6 +304,27 @@ std::vector<uint8_t> ComputeSHA256Fallback(std::ifstream& in) {
     return digest;
 }
 
+#ifndef _WIN32
+#ifndef FIS_HAS_OPENSSL
+
+template <typename Hasher>
+std::vector<uint8_t> ComputeDigestPP(std::ifstream& in) {
+    const std::string hex = Hasher().absorb(in).hexdigest();
+
+    std::vector<uint8_t> result;
+    result.reserve(hex.size() / 2);
+
+    for (size_t i = 0; i < hex.size(); i += 2) {
+        const auto byte = std::stoul(hex.substr(i, 2), nullptr, 16);
+        result.push_back(static_cast<uint8_t>(byte));
+    }
+
+    return result;
+}
+
+#endif
+#endif
+
 std::vector<uint8_t> ComputeHashBytes(const fs::path& filePath, const std::string& algo) {
     std::ifstream in(filePath, std::ios::binary);
     if (!in) throw std::runtime_error("cannot open file");
@@ -351,10 +376,22 @@ std::vector<uint8_t> ComputeHashBytes(const fs::path& filePath, const std::strin
     out.resize(len);
     return out;
 #else
-    if (algo != "SHA256") {
-        throw std::runtime_error("compile with OpenSSL for MD5/SHA1/SHA384/SHA512 (SHA-256 built-in)");
-    }
-    return ComputeSHA256Fallback(in);
+    if (algo == "MD5")
+        return ComputeDigestPP<digestpp::md5>(in);
+
+    if (algo == "SHA1")
+        return ComputeDigestPP<digestpp::sha1>(in);
+
+    if (algo == "SHA256")
+        return ComputeSHA256Fallback(in);
+
+    if (algo == "SHA384")
+        return ComputeDigestPP<digestpp::sha384>(in);
+
+    if (algo == "SHA512")
+        return ComputeDigestPP<digestpp::sha512>(in);
+
+    throw std::runtime_error("unsupported hash algorithm");
 #endif
 }
 

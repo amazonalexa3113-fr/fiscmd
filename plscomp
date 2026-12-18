@@ -5,4 +5,5 @@ echo building the app for linux using g++ command
 echo g++ -std=c++20 -Wall -Wextra -Wpedantic -Iinclude src/*.cpp -o fiscmd
 
 g++ -std=c++20 -Wall -Wextra -Wpedantic \
-    -Iinclude src/*.cpp -o fiscmd
+    -Iinclude -Ithird_party \
+    src/*.cpp -o fiscmd
